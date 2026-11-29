@@ -665,6 +665,16 @@
   }
   .svc-card:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.18);}
   .svc-card:hover::before{opacity:1;}
+  .svc-card.svc-card-wide{flex:0 0 100%;}
+  .svc-card.svc-card-wide:hover{transform:none;}
+  .svc-card-wide .menu-col{background:var(--surface-2);}
+  .menu-list{margin-bottom:22px;}
+  .svc-card .menu-sub{margin-bottom:6px;}
+  .svc-card.svc-card-bar{flex:0 0 100%;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 32px;}
+  .svc-card.svc-card-bar:hover{transform:none;}
+  .svc-card-bar .svc-num{display:none;}
+  .svc-card-bar h3,.svc-card-bar p{margin-bottom:0;}
+  .svc-card-bar p{flex:1 1 320px;max-width:640px;}
   .svc-card.featured{
     background:linear-gradient(160deg, var(--surface-2), var(--surface));
     border-color:rgba(139,92,246,.35);
@@ -708,6 +718,43 @@
     background:var(--cyan);
     flex-shrink:0;
   }
+
+  /* ---------- price list ---------- */
+  .menu-grid{display:flex;flex-wrap:wrap;gap:18px;}
+  .menu-col{
+    flex:1 1 calc((100% - 36px)/3);
+    min-width:0;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--r-md);
+    padding:28px 28px 20px;
+  }
+  .menu-col h4{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--violet);
+    margin-bottom:18px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--border);
+  }
+  .menu-item{padding:12px 0;}
+  .menu-row{display:flex;align-items:baseline;gap:10px;}
+  .menu-name{font-size:15px;font-weight:500;color:var(--text);}
+  .menu-dots{flex:1 1 auto;min-width:16px;border-bottom:1px dotted rgba(255,255,255,.28);transform:translateY(-4px);}
+  .menu-price{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:500;color:var(--text);white-space:normal;text-align:right;}
+  .menu-rub,.menu-price i{white-space:nowrap;}
+  .menu-desc{font-size:12.5px;color:var(--text-dim);line-height:1.5;margin-top:4px;}
+  .menu-price i{font-style:normal;font-size:13px;color:var(--text-dim);}
+  .menu-pack{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 32px;padding:24px 28px;margin-bottom:28px;background:var(--surface-2);border:1px solid rgba(246,110,92,.4);border-radius:var(--r-md);}
+  .menu-pack h4{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:600;margin-bottom:12px;}
+  .menu-pack ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;}
+  .menu-pack li{font-size:14px;color:var(--text-dim);}
+  .menu-pack li::before{content:"✓";color:var(--violet);margin-right:8px;}
+  .menu-pack-price{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:500;color:var(--text);white-space:nowrap;}
+  .menu-pack-price i{font-style:normal;font-size:15px;color:var(--text-dim);}
+  .menu-sub{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:18px;}
 
   /* ---------- about ---------- */
   .about-grid{
@@ -834,6 +881,7 @@
     .cat-card{flex-basis:100%;}
     .case-card{flex-basis:calc((100% - 22px)/2);}
     .svc-card{flex-basis:calc((100% - 18px)/2);}
+    .menu-col{flex-basis:calc((100% - 18px)/2);}
     .about-grid{gap:48px;}
     .about-text,.about-side{flex-basis:100%;}
     .contact-box{padding:56px 32px;}
@@ -843,6 +891,7 @@
     section{padding:90px 0;}
     .case-card{flex-basis:100%;}
     .svc-card{flex-basis:100%;}
+    .menu-col{flex-basis:100%;padding:24px 20px 16px;}
     .hero{padding-top:120px;}
     .hero-actions{flex-direction:column;align-items:stretch;}
     .hero-actions .btn{justify-content:center;}
@@ -1279,26 +1328,98 @@
   </div>
 
   <div class="svc-grid reveal">
-    <div class="svc-card">
+    <div class="svc-card svc-card-wide">
       <div class="svc-num">01</div>
       <h3>Оформление Twitch-канала</h3>
-      <p>Оверлей для стрима, панели, алерты, переходы.</p>
-      <p>(Можно по отдельности)</p>
-      <div class="svc-price"><span class="from"></span><span class="num">3 500 ₽</span></div>
+      <p>Берите всё сразу выгодным комплектом или заказывайте только нужные позиции.</p>
+      <div class="menu-pack">
+        <div class="menu-pack-info">
+          <h4>Full Pack Design</h4>
+          <ul>
+            <li>дизайн Twitch-канала</li>
+            <li>дизайн OBS</li>
+            <li>дизайн панелей под стримом</li>
+          </ul>
+        </div>
+        <div class="menu-pack-price">1 850 ₽ <i>/ 19,4 $</i></div>
+      </div>
+      <div class="menu-sub">Товары по отдельности</div>
+      <div class="menu-grid">
+        <div class="menu-col">
+          <h4>Twitch</h4>
+          <div class="menu-item">
+            <div class="menu-row"><span class="menu-name">Offline</span><span class="menu-dots"></span><span class="menu-price"><span class="menu-rub">400 ₽</span> <i>/ 4,86 $</i></span></div>
+          </div>
+          <div class="menu-item">
+            <div class="menu-row"><span class="menu-name">Баннер</span><span class="menu-dots"></span><span class="menu-price"><span class="menu-rub">350 ₽</span> <i>/ 4,25 $</i></span></div>
+          </div>
+        </div>
+        <div class="menu-col">
+          <h4>OBS</h4>
+          <div class="menu-item">
+            <div class="menu-row"><span class="menu-name">HUD (Оверлей)</span><span class="menu-dots"></span><span class="menu-price"><span class="menu-rub">500 ₽</span> <i>/ 6,08 $</i></span></div>
+          </div>
+          <div class="menu-item">
+            <div class="menu-row"><span class="menu-name">Переход</span><span class="menu-dots"></span><span class="menu-price"><span class="menu-rub">760–1250 ₽</span> <i>/ 9,24–15,19 $</i></span></div>
+          </div>
+          <div class="menu-item">
+            <div class="menu-row"><span class="menu-name">Сцены стрима</span><span class="menu-dots"></span><span class="menu-price"><span class="menu-rub">450 ₽</span> <i>/ 6 $</i></span></div>
+            <div class="menu-desc">Начало стрима / конец стрима / стример отошёл</div>
+          </div>
+        </div>
+        <div class="menu-col">
+          <h4>Панели</h4>
+          <div class="menu-item">
+            <div class="menu-row"><span class="menu-name">3 шт</span><span class="menu-dots"></span><span class="menu-price"><span class="menu-rub">500 ₽</span> <i>/ 6,08 $</i></span></div>
+          </div>
+          <div class="menu-item">
+            <div class="menu-row"><span class="menu-name">5 шт</span><span class="menu-dots"></span><span class="menu-price"><span class="menu-rub">650 ₽</span> <i>/ 7,90 $</i></span></div>
+          </div>
+          <div class="menu-item">
+            <div class="menu-row"><span class="menu-name">10 шт</span><span class="menu-dots"></span><span class="menu-price"><span class="menu-rub">800 ₽</span> <i>/ 9,72 $</i></span></div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="svc-card">
       <div class="svc-num">02</div>
       <h3>Баннеры и обложки</h3>
-      <p>Для YouTube, соцсетей, обложек стрима.</p>
-      <div class="svc-price"><span class="from"></span><span class="num">2 500 ₽</span></div>
+      <p>Оформление YT-Канала; VK группы; другие соц.сети</p>
+      <div class="menu-sub">По отдельности</div>
+      <div class="menu-list">
+      <div class="menu-item">
+        <div class="menu-row"><span class="menu-name">Баннер</span><span class="menu-dots"></span><span class="menu-price"><span class="menu-rub">700 ₽</span> <i>/ 8,51 $</i></span></div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-row"><span class="menu-name">Превью</span><span class="menu-dots"></span><span class="menu-price"><span class="menu-rub">800 ₽</span> <i>/ 9,72 $</i></span></div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-row"><span class="menu-name">Аватарка</span><span class="menu-dots"></span><span class="menu-price"><span class="menu-rub">700 ₽</span> <i>/ 8,51 $</i></span></div>
+      </div>
+      </div>
     </div>
     <div class="svc-card">
       <div class="svc-num">03</div>
-      <h3>Аватарки</h3>
-      <p>Персональная или брендовая аватарка под платформы все сразу или под одну.</p>
-      <div class="svc-price"><span class="from"></span><span class="num">2 000 ₽</span></div>
+      <h3>Другое</h3>
+      <p>Разные услуги: аватарки, превью и обработка фото.</p>
+      <div class="menu-sub">По отдельности</div>
+      <div class="menu-list">
+      <div class="menu-item">
+        <div class="menu-row"><span class="menu-name">Аватарка</span><span class="menu-dots"></span><span class="menu-price"><span class="menu-rub">150 ₽</span> <i>/ 2 $</i></span></div>
+        <div class="menu-desc">Под любую платформу</div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-row"><span class="menu-name">Превью</span><span class="menu-dots"></span><span class="menu-price"><span class="menu-rub">350 ₽</span> <i>/ 4,68 $</i></span></div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-row"><span class="menu-name">Фото-обработка</span><span class="menu-dots"></span><span class="menu-price"><span class="menu-rub">250–750 ₽</span> <i>/ 3,34–10,03 $</i></span></div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-row"><span class="menu-name">Paid edit</span><span class="menu-dots"></span><span class="menu-price"><span class="menu-rub">— ₽</span></span></div>
+      </div>
+      </div>
     </div>
-    <div class="svc-card">
+    <div class="svc-card svc-card-bar">
       <div class="svc-num"></div>
       <h3>Что-то своё?</h3>
       <p>Не нашли нужную услугу и хотите индивидуальный заказ? Просто опишите задачу, посчитаю индивидуально.</p>
@@ -1312,9 +1433,6 @@
   <div class="about-grid">
     <div class="about-text reveal">
       <div class="eyebrow" style="margin-bottom:20px">Обо мне</div>
-      <p>Привет. Я <strong>VR_VIRTUX</strong> — делаю визуал для соц.сетей стримерам, игрокам. Не люблю шаблонные оверлеи из первой страницы поиска — делаю так, чтобы канал сразу читался как ваш, а не как «ещё один».</p>
-      <p>В деле — больше двенадцати лет, начинал с фан-работ для ютуберов , потом это превратилось в основную работу.</p>
-      <p>Работаю в <strong>Photoshop</strong>, <strong>Illustrator</strong> и <strong>After Effects</strong> — если нужна лёгкая анимация в оверлее, сделаю и её.</p>
     </div>
     <div class="about-side reveal reveal-delay-1">
       <h4>Основные направления</h4>
