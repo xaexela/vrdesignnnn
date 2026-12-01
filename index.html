@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="graphic designer">
 <meta name="twitter:image" content="port/new.png">
 
-<meta name="theme-color" content="#f66e5c">
+<meta name="theme-color" content="#85ced1">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,9 +41,9 @@
     --text: #f3f3f5;
     --text-dim: #8b8d99;
     --text-dimmer: #ffffff;
-    --violet: #f66e5c;
-    --cyan: #f66e5c;
-    --grad: #f66e5c;
+    --violet: #85ced1;
+    --cyan: #85ced1;
+    --grad: linear-gradient(135deg, #bdeef0 0%, #85ced1 50%, #4fa9ad 100%);
   }
 
   *{margin:0;padding:0;box-sizing:border-box;}
@@ -55,7 +55,7 @@
     overflow-x:hidden;
     -webkit-font-smoothing:antialiased;
   }
-  ::selection{background:var(--violet);color:#fff;}
+  ::selection{background:var(--violet);color:#0a0a0c;}
 
   a{color:inherit;text-decoration:none;}
   ul{list-style:none;}
@@ -175,21 +175,21 @@
     cursor:pointer;
     transition:transform .25s, box-shadow .25s, border-color .25s, background .25s;
   }
-  .tip-btn:hover{transform:translateY(-2px);border-color:rgba(246,110,92,.5);background:var(--surface);}
+  .tip-btn:hover{transform:translateY(-2px);border-color:rgba(133,206,209,.5);background:var(--surface);}
   .tip-btn.tip-btn-main{
     background:var(--grad);
-    color:#fff;
+    color:#0a0a0c;
     border-color:transparent;
   }
-  .tip-btn.tip-btn-main:hover{box-shadow:0 10px 22px rgba(246,110,92,.28);}
+  .tip-btn.tip-btn-main:hover{box-shadow:0 10px 22px rgba(133,206,209,.28);}
   .tip-btn.tip-btn-soon{
     opacity:.55;
     cursor:default;
   }
   .tip-btn.tip-btn-soon:hover{transform:none;border-color:var(--border);background:var(--surface-2);}
   .tip-btn-copied{
-    color:var(--grad) !important;
-    border-color:var(--grad) !important;
+    color:var(--violet) !important;
+    border-color:var(--violet) !important;
   }
 
   @media (max-width:560px){
@@ -271,8 +271,11 @@
   .logo span{
     width:8px;height:8px;border-radius:50%;
     background:var(--grad);
-    box-shadow:0 0 12px var(--glow);
+    box-shadow:0 0 12px rgba(133,206,209,.9);
+    animation:dotBlink 1.6s ease-in-out infinite;
   }
+  @keyframes dotBlink{0%,100%{opacity:1;box-shadow:0 0 12px rgba(133,206,209,.9);}50%{opacity:.2;box-shadow:0 0 0 rgba(133,206,209,0);}}
+  @media (prefers-reduced-motion:reduce){.logo span{animation:none;}}
   .nav-links{
     display:flex;
     gap:34px;
@@ -291,6 +294,10 @@
     transition:transform .25s, box-shadow .25s;
   }
   .nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,255,255,.15);}
+  .socials{text-align:center;padding:10px 24px 34px;scroll-margin-top:100px;}
+  .socials .contact-socials{margin-top:18px;}
+  .soc-link:hover{border-color:rgba(133,206,209,.6);}
+  .soc-link.soc-soon{opacity:.4;pointer-events:none;cursor:default;}
   .burger{display:none;}
 
   @media (max-width:820px){
@@ -331,7 +338,7 @@
   .btn-ghost:hover{border-color:rgba(255,255,255,.35);transform:translateY(-3px);}
   .btn-grad{
     background:var(--grad);
-    color:#fff;
+    color:#0a0a0c;
   }
   .btn-grad:hover{transform:translateY(-3px);box-shadow:0 14px 34px var(--glow);}
 
@@ -417,6 +424,22 @@
     line-height:1.6;
     color:var(--text-dim);
   }
+  .grad-text{
+    background:var(--grad);
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;
+    font-weight:600;
+  }
+  .hero-sub .grad-text,
+  .hero h1 em{
+    background:linear-gradient(90deg,#4fa9ad 0%,#bdeef0 25%,#85ced1 50%,#bdeef0 75%,#4fa9ad 100%);
+    background-size:200% 100%;
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;
+    animation:gradShift 4s linear infinite;
+  }
+  @keyframes gradShift{from{background-position:0% 0;}to{background-position:200% 0;}}
+  @media (prefers-reduced-motion:reduce){.hero-sub .grad-text,.hero h1 em{animation:none;}}
   .hero-name{
     font-family:'JetBrains Mono',monospace;
     font-size:13.5px;
@@ -532,6 +555,7 @@
   .cat-card.active .cat-card-btn{
     opacity:1;transform:translateY(0);
     background:var(--grad);
+    color:#0a0a0c;
     border-color:transparent;
   }
   .cat-count{
@@ -747,7 +771,7 @@
   .menu-rub,.menu-price i{white-space:nowrap;}
   .menu-desc{font-size:12.5px;color:var(--text-dim);line-height:1.5;margin-top:4px;}
   .menu-price i{font-style:normal;font-size:13px;color:var(--text-dim);}
-  .menu-pack{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 32px;padding:24px 28px;margin-bottom:28px;background:var(--surface-2);border:1px solid rgba(246,110,92,.4);border-radius:var(--r-md);}
+  .menu-pack{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 32px;padding:24px 28px;margin-bottom:28px;background:var(--surface-2);border:1px solid rgba(133,206,209,.4);border-radius:var(--r-md);}
   .menu-pack h4{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:600;margin-bottom:12px;}
   .menu-pack ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;}
   .menu-pack li{font-size:14px;color:var(--text-dim);}
@@ -964,6 +988,7 @@
       <a href="#work">Работы</a>
       <a href="#services">Услуги и цены</a>
       <a href="#about">Обо мне</a>
+      <a href="#socials">Соц.сети</a>
     </div>
     <a href="#contact" class="nav-cta">Обсудить проект</a>
   </div>
@@ -975,7 +1000,7 @@
   <div class="wrap">
     <div class="hero-glow"></div>
     <h1 class="reveal in">Добро пожаловать на сайт<br><em>vrdesign.</em></h1>
-    <p class="hero-sub reveal in reveal-delay-1">Занимаюсь оформлением Twitch-каналов, OBS, Steam-профилей и прочими вещами ;)</p>
+    <p class="hero-sub reveal in reveal-delay-1">Графический дизайн для стримеров, блогеров и сообществ: оформление, оверлеи, превью, баннеры, аватарки и обработка фото.<br><br><span class="grad-text">и не только</span></p>
     <div class="hero-actions reveal in reveal-delay-2">
       <a href="#work" class="btn btn-primary">Посмотреть работы</a>
       <a href="#contact" class="btn btn-ghost">Обсудить проект</a>
@@ -1485,6 +1510,16 @@
     </div>
   </div>
 </div>
+
+<section id="socials" class="socials">
+  <div class="eyebrow" style="justify-content:center">Соц.сети</div>
+  <div class="contact-socials">
+    <a href="https://t.me/vrdesignnnn" class="soc-link" target="_blank" rel="noopener noreferrer">telegram</a>
+    <a href="https://twitch.tv/vr_virtux" class="soc-link" target="_blank" rel="noopener noreferrer">twitch</a>
+    <a href="https://www.youtube.com/@vr_virtux" class="soc-link" target="_blank" rel="noopener noreferrer">youtube</a>
+    <a href="https://t.me/postinsomnia" class="soc-link" target="_blank" rel="noopener noreferrer">postinsomnia</a>
+  </div>
+</section>
 
 <footer>
   © 2026 vrdesign — digital design for streamers &amp; gamers
