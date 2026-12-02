@@ -294,8 +294,8 @@
     transition:transform .25s, box-shadow .25s;
   }
   .nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,255,255,.15);}
-  .socials{text-align:center;padding:10px 24px 34px;scroll-margin-top:100px;}
-  .socials .contact-socials{margin-top:18px;}
+  .socials{text-align:left;margin:60px auto 30px;scroll-margin-top:100px;}
+  .socials .contact-socials{margin-top:18px;justify-content:flex-start;}
   .soc-link:hover{border-color:rgba(133,206,209,.6);}
   .soc-link.soc-soon{opacity:.4;pointer-events:none;cursor:default;}
   .burger{display:none;}
@@ -792,7 +792,7 @@
     min-width:280px;
   }
   .about-side{
-    flex:.85 1 0;
+    flex:0 1 480px;
     min-width:260px;
   }
   .about-text p{
@@ -987,7 +987,6 @@
     <div class="nav-links">
       <a href="#work">Работы</a>
       <a href="#services">Услуги и цены</a>
-      <a href="#about">Обо мне</a>
       <a href="#socials">Соц.сети</a>
     </div>
     <a href="#contact" class="nav-cta">Обсудить проект</a>
@@ -1456,9 +1455,6 @@
 
 <section id="about" class="wrap">
   <div class="about-grid">
-    <div class="about-text reveal">
-      <div class="eyebrow" style="margin-bottom:20px">Обо мне</div>
-    </div>
     <div class="about-side reveal reveal-delay-1">
       <h4>Основные направления</h4>
       <div class="tag-list">
@@ -1473,7 +1469,6 @@
       <div class="tag-list">
         <span class="tag">Photoshop</span>
         <span class="tag">After Effects</span>
-        <span class="tag">Illustrator</span>
       </div>
       <div class="stat-row">
         <div class="stat"><b>100+</b><span>проектов сдано</span></div>
@@ -1511,8 +1506,8 @@
   </div>
 </div>
 
-<section id="socials" class="socials">
-  <div class="eyebrow" style="justify-content:center">Соц.сети</div>
+<section id="socials" class="socials wrap">
+  <div class="eyebrow">Соц.сети</div>
   <div class="contact-socials">
     <a href="https://t.me/vrdesignnnn" class="soc-link" target="_blank" rel="noopener noreferrer">telegram</a>
     <a href="https://twitch.tv/vr_virtux" class="soc-link" target="_blank" rel="noopener noreferrer">twitch</a>
