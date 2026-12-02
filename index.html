@@ -969,6 +969,12 @@
     .lightbox{padding:18px;}
     .lightbox-close{top:14px;right:14px;width:40px;height:40px;font-size:17px;}
   }
+  /* масштаб страницы как при 90% в браузере (только на десктопе) */
+  @media (min-width:1025px){
+    html{zoom:.9;}
+    .hero{min-height:calc(100svh / .9);}
+    .lightbox-img{max-width:min(1100px, calc(92vw / .9));max-height:calc(86vh / .9);}
+  }
 </style>
 </head>
 <body>
@@ -995,7 +1001,23 @@
 </nav>
 <header id="top" class="hero">
   <div class="hero-bg">
-    <video src="animatedport/background.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <video id="heroVideo" src="animatedport/background.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <script>
+      (function(){
+        var v=document.getElementById("heroVideo");
+        if(!v) return;
+        var done=false;
+        function fallback(){
+          if(done) return; done=true;
+          var img=document.createElement("img");
+          img.src="animatedport/background.gif"; img.alt=""; img.loading="eager";
+          v.replaceWith(img);
+        }
+        v.addEventListener("error",fallback);
+        v.addEventListener("playing",function(){done=true;});
+        setTimeout(function(){ if(!done && v.readyState<2) fallback(); },6000);
+      })();
+    </script>
   </div>
   <div class="wrap">
     <div class="hero-glow"></div>
