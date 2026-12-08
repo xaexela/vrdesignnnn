@@ -7,11 +7,15 @@ function setupMotion() {
   const sections = document.querySelectorAll('.section-head, .about-grid, .service-grid, .footer-grid');
   let enabled = !reducedMotion.matches;
 
+  function updateTitle() {
+    toggle.title = i18n.message(enabled ? 'pauseMotion' : 'playMotion');
+  }
+
   function updatePlayback() {
     const idle = document.hidden || dialog.open;
     root.dataset.motion = enabled ? 'on' : 'off';
     toggle.setAttribute('aria-pressed', String(enabled));
-    toggle.title = enabled ? 'Приостановить анимацию' : 'Включить анимацию';
+    updateTitle();
 
     videos.forEach(video => {
       if (!enabled || idle || !video.parentElement.classList.contains('is-in-view') || video.error) {
@@ -50,6 +54,7 @@ function setupMotion() {
     updatePlayback();
   });
 
+  document.addEventListener('site:languagechange', updateTitle);
   document.addEventListener('visibilitychange', updatePlayback);
   dialog.addEventListener('toggle', updatePlayback);
 
@@ -134,8 +139,13 @@ function setupPortfolio() {
     return tabs.findIndex(tab => tab.hash === window.location.hash);
   }
 
+  function updateLabel() {
+    tabList.setAttribute('aria-label', i18n.message('portfolioCategories'));
+  }
+
   tabList.setAttribute('role', 'tablist');
-  tabList.setAttribute('aria-label', 'Категории портфолио');
+  updateLabel();
+  document.addEventListener('site:languagechange', updateLabel);
 
   tabs.forEach((tab, index) => {
     const panel = panels[index];
@@ -409,7 +419,7 @@ function setupLightbox() {
       const status = document.createElement('p');
       status.className = 'lightbox-error';
       status.setAttribute('role', 'status');
-      status.textContent = 'Изображение не загрузилось.';
+      status.textContent = i18n.message('imageError');
       status.hidden = true;
       const item = {
         slide,
@@ -446,7 +456,7 @@ function setupLightbox() {
       const thumbnail = document.createElement('button');
       thumbnail.className = 'lightbox-thumbnail';
       thumbnail.type = 'button';
-      thumbnail.setAttribute('aria-label', `${title.textContent}, ${index + 1} из ${previews.length}`);
+      thumbnail.setAttribute('aria-label', i18n.message('artworkPosition', title.textContent, index + 1, previews.length));
       const thumbnailImage = new Image();
       thumbnailImage.alt = '';
       thumbnailImage.src = item.poster;
@@ -652,22 +662,30 @@ function setupSupport() {
   const wallet = document.querySelector('#wallet');
   const address = document.querySelector('#wallet-address');
   const status = document.querySelector('#copy-status');
+  let statusMessage;
+
+  function showStatus() {
+    status.textContent = statusMessage ? i18n.message(statusMessage) : '';
+  }
 
   wallet.hidden = true;
   button.hidden = false;
+  document.addEventListener('site:languagechange', showStatus);
   button.addEventListener('click', async () => {
-    status.textContent = '';
+    statusMessage = undefined;
+    showStatus();
 
     try {
       await navigator.clipboard.writeText(address.value);
       wallet.hidden = true;
-      status.textContent = 'Адрес скопирован.';
+      statusMessage = 'addressCopied';
     } catch {
       wallet.hidden = false;
       address.focus();
       address.select();
-      status.textContent = 'Скопируйте выделенный адрес вручную.';
+      statusMessage = 'copyManually';
     }
+    showStatus();
   });
 }
 
