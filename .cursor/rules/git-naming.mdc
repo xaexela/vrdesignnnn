@@ -1,0 +1,8 @@
+---
+description: Repository-wide branch and pull request naming rules
+alwaysApply: true
+---
+
+# Git and pull request naming
+
+Follow the Git and pull request naming rules in [AGENTS.md](../../AGENTS.md) before creating, renaming, or publishing branches, PRs, or MRs.
