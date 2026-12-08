@@ -348,8 +348,8 @@ img {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, var(--bg) 0%, #0a0c10f0 22%, #0a0c10bc 48%, #0a0c1030 100%),
-    linear-gradient(0deg, #0a0c10d9, transparent 70%);
+    linear-gradient(90deg, #0a0c10ed, #0a0c10d4 26%, #0a0c1078 55%, #0a0c1012 88%),
+    linear-gradient(0deg, #0a0c1073, transparent 58%);
   content: "";
 }
 
@@ -357,7 +357,7 @@ img {
   position: relative;
   display: grid;
   align-items: center;
-  min-block-size: clamp(29rem, 49vw, 40.5rem);
+  min-block-size: clamp(31rem, 50vw, 43rem);
   padding-block: clamp(4.5rem, 7vw, 6.25rem);
 }
 
@@ -396,7 +396,7 @@ img {
 
 .motion-button {
   position: absolute;
-  inset: auto 0 1rem auto;
+  inset: auto 0 1.5rem auto;
   inline-size: 2.75rem;
   min-block-size: 2.75rem;
   padding: 0;
@@ -1342,16 +1342,18 @@ html[data-motion="on"] .work-preview:is(:hover, :focus-visible) .icon {
   }
 
   .hero-media img, .hero-media video {
-    object-position: 60% center;
+    object-position: 70% center;
   }
 
   .hero-media::after {
-    background: linear-gradient(90deg, #0a0c10f0, #0a0c1080), linear-gradient(0deg, var(--bg), transparent 80%);
+    background:
+      linear-gradient(90deg, #0a0c10e0, #0a0c109e 65%, #0a0c1040),
+      linear-gradient(0deg, #0a0c10b3, transparent 55%);
   }
 
   .hero-inner {
-    min-block-size: 29rem;
-    padding-block: 3.6rem 5.6rem;
+    min-block-size: 31rem;
+    padding-block: 3.8rem 6.8rem;
   }
 
   .section-head {
