@@ -54,7 +54,7 @@ const englishCopy = {
   referralRate: "98.4%",
   servicesDescription: "Get a full Twitch package or order individual items. The final price depends on complexity, revisions, and turnaround time.",
   twitchDesign: "Twitch channel design",
-  twitchStartingPrice: "From ₽3,500",
+  twitchStartingPrice: "From about $43",
   fullPackage: "Full design package",
   packageDescription: "A cohesive look for your channel, stream, and panels.",
   obsDesign: "OBS design",
@@ -82,7 +82,7 @@ const englishCopy = {
   onRequest: "On request",
   steamDesign: "Steam profile design",
   steamDesignDescription: "Artwork and animation for your profile showcase.",
-  steamStartingPrice: "From ₽2,500",
+  steamStartingPrice: "From about $30",
   discussSteam: "Discuss your profile",
   customOrder: "Custom commission",
   customOrderDescription: "Tell me what you need and I’ll put together a quote.",
@@ -98,29 +98,36 @@ const englishCopy = {
   closeGallery: "Close gallery",
   galleryWorks: "Artwork in the selected category",
   galleryThumbnails: "Artwork thumbnails",
-  rub1850: "₽1,850",
-  rub400: "₽400",
-  rub350: "₽350",
-  rub500: "₽500",
-  rub760To1250: "₽760–₽1,250",
-  rub450: "₽450",
-  rub650: "₽650",
-  rub800: "₽800",
-  rub700: "₽700",
-  rub150: "₽150",
-  rub250To750: "₽250–₽750",
-  usd19p4: "$19.4",
-  usd4p86: "$4.86",
-  usd4p25: "$4.25",
-  usd6p08: "$6.08",
-  usd9p24To15p19: "$9.24–$15.19",
-  usd6: "$6",
-  usd7p90: "$7.90",
-  usd9p72: "$9.72",
-  usd8p51: "$8.51",
-  usd2: "$2",
-  usd4p68: "$4.68",
-  usd3p34To10p03: "$3.34–$10.03",
+  twitchPackPrice: "$19.4",
+  twitchPackPriceSecondary: "₽1,850",
+  twitchOfflinePrice: "$4.86",
+  twitchOfflinePriceSecondary: "₽400",
+  twitchBannerPrice: "$4.25",
+  twitchBannerPriceSecondary: "₽350",
+  obsOverlayPrice: "$6.08",
+  obsOverlayPriceSecondary: "₽500",
+  obsTransitionPrice: "$9.24–$15.19",
+  obsTransitionPriceSecondary: "₽760–₽1,250",
+  obsScenesPrice: "$6",
+  obsScenesPriceSecondary: "₽450",
+  threePanelsPrice: "$6.08",
+  threePanelsPriceSecondary: "₽500",
+  fivePanelsPrice: "$7.90",
+  fivePanelsPriceSecondary: "₽650",
+  tenPanelsPrice: "$9.72",
+  tenPanelsPriceSecondary: "₽800",
+  socialBannerPrice: "$8.51",
+  socialBannerPriceSecondary: "₽700",
+  socialThumbnailPrice: "$9.72",
+  socialThumbnailPriceSecondary: "₽800",
+  socialAvatarPrice: "$8.51",
+  socialAvatarPriceSecondary: "₽700",
+  customAvatarPrice: "$2",
+  customAvatarPriceSecondary: "₽150",
+  customThumbnailPrice: "$4.68",
+  customThumbnailPriceSecondary: "₽350",
+  photoEditingPrice: "$3.34–$10.03",
+  photoEditingPriceSecondary: "₽250–₽750",
 };
 
 const interfaceCopy = {
@@ -151,6 +158,7 @@ const interfaceCopy = {
 const i18n = (() => {
   const root = document.documentElement;
   const toggle = document.querySelector('#language-toggle');
+  const flags = toggle.querySelectorAll('[data-language-flag]');
   const storageKey = 'vrdesign-language';
   let language = 'ru';
 
@@ -192,9 +200,9 @@ const i18n = (() => {
     attributeBindings.forEach(binding => binding.element.setAttribute(binding.attribute, binding[copy]));
     previews.forEach(({ link, title }) => link.setAttribute('aria-label', message('expandArtwork', title.textContent)));
 
-    toggle.textContent = language === 'ru' ? 'EN' : 'RU';
+    flags.forEach(flag => { flag.hidden = flag.dataset.languageFlag === language; });
     toggle.title = message('switchLanguage');
-    toggle.setAttribute('aria-label', `${toggle.textContent} — ${toggle.title}`);
+    toggle.setAttribute('aria-label', toggle.title);
     document.dispatchEvent(new Event('site:languagechange'));
   }
 

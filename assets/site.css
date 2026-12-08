@@ -300,11 +300,10 @@ img {
 .language-toggle {
   min-inline-size: 2.75rem;
   padding-inline: .5rem;
-  color: var(--muted);
 }
 
-.language-toggle:hover {
-  color: var(--text);
+.language-toggle img {
+  border-radius: 2px;
 }
 
 /* Hero */
