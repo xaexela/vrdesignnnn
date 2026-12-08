@@ -840,7 +840,18 @@ img {
   box-shadow: 0 8px 26px #05070acc;
   color: var(--on-accent);
   text-decoration: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(.65rem);
+  pointer-events: none;
   transition: background var(--transition);
+}
+
+.floating-contact:not([inert]) {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
 }
 
 .floating-contact:hover {
@@ -1163,8 +1174,20 @@ html[data-motion="on"] .hero h1 em {
   animation: title-reveal 720ms var(--ease-out) both;
 }
 
-html[data-motion="on"] :is(.hero-copy p, .hero-actions, .has-entered, .floating-contact:not([hidden])) {
+html[data-motion="on"] :is(.hero-copy p, .hero-actions, .has-entered) {
   animation: settle-in 460ms var(--ease-out) both;
+}
+
+html[data-motion="on"] .floating-contact {
+  --contact-transition-duration: 180ms;
+  transition: background var(--transition),
+    opacity var(--contact-transition-duration) var(--ease-out),
+    transform var(--contact-transition-duration) var(--ease-out),
+    visibility var(--contact-transition-duration);
+}
+
+html[data-motion="on"] .floating-contact:not([inert]) {
+  --contact-transition-duration: 320ms;
 }
 
 html[data-motion="on"] .hero-actions {

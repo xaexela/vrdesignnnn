@@ -679,7 +679,7 @@ function setupFloatingContact() {
   const visible = new Set([hero]);
 
   function updateContact() {
-    contact.hidden = visible.has(hero) || (compact.matches && visible.has(offer));
+    contact.inert = visible.has(hero) || (compact.matches && visible.has(offer));
   }
 
   const observer = new IntersectionObserver(entries => {
