@@ -1,9 +1,9 @@
 "use client";
 
 import { AutoScrollActivator, DndContext, DragOverlay, type DragEndEvent, type DragStartEvent, type Modifier } from "@dnd-kit/core";
-import { SortableContext, arrayMove, rectSortingStrategy, useSortable } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, rectSortingStrategy, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useEditMode } from "./edit-mode";
 import inline from "./inline-edit.module.css";
 import { confineSort, SortDestination, sortCollision, sortInstructions, useSortSensors } from "./inline-sort";
@@ -22,7 +22,6 @@ type PricingDrag = { card: PricingCard; rate?: PriceEntry };
 type CategoryEdit = { change: (fields: Pick<Partial<PricingCard>, "title" | "description">) => void; add: () => void; remove: () => void };
 
 const categoryKey = (id: string) => `category:${id}`;
-const categoryLayout = (card: PricingCard) => ({ "--category-columns": Math.min(4, Math.max(1, card.prices.length)) }) as CSSProperties;
 
 function InlineText({ value, onChange, label, placeholder, limit, required, multiline }: {
   value?: string | null;
@@ -117,7 +116,7 @@ function Category({ card, rates, edit, children }: { card: PricingCard; rates: s
   });
 
   return <section ref={setNodeRef} className={styles.serviceGroup} aria-labelledby={titleId}
-    style={{ ...categoryLayout(card), transform: CSS.Translate.toString(transform), transition }} data-dragging={isDragging || undefined}>
+    style={{ transform: CSS.Translate.toString(transform), transition }} data-dragging={isDragging || undefined}>
     <CategoryHeading card={card} edit={edit} titleId={titleId} />
     {edit && <div className={styles.categoryControls}>
       <button type="button" className={`${inline.icon} ${inline.grip}`} ref={setActivatorNodeRef}
@@ -372,7 +371,7 @@ export function Pricing({ initialSheet }: { initialSheet: PricingSheet }) {
                 autoScroll={pricingAutoScroll}
                 onDragStart={beginSort} onDragCancel={() => setDragged(undefined)} onDragEnd={reorder}
                 accessibility={{ screenReaderInstructions: sortInstructions }}>
-                <SortableContext items={cards.map(({ id }) => categoryKey(id))} strategy={rectSortingStrategy}>
+                <SortableContext items={cards.map(({ id }) => categoryKey(id))} strategy={verticalListSortingStrategy}>
                   <div className={styles.groups} data-editing={editing || undefined}>
                     {cards.map((card) => (
                       <Category key={card.id} card={card} rates={rateOrder} edit={editable ? {
@@ -395,7 +394,7 @@ export function Pricing({ initialSheet }: { initialSheet: PricingSheet }) {
                 <DragOverlay dropAnimation={null} style={{ pointerEvents: "none" }}>
                   {dragged && (dragged.rate
                     ? <div className={`${styles.rateCard} ${styles.dragPreview}`} aria-hidden="true"><RateContent {...dragged.rate} /></div>
-                    : <div className={`${styles.serviceGroup} ${styles.dragGroup} ${styles.dragPreview}`} style={categoryLayout(dragged.card)} aria-hidden="true">
+                    : <div className={`${styles.serviceGroup} ${styles.dragPreview}`} aria-hidden="true">
                       <CategoryHeading card={dragged.card} />
                       <div className={styles.rateGrid}>
                         {dragged.card.prices.map((price) => <div key={price.id} className={styles.rateCard}>

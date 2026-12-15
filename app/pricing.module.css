@@ -123,7 +123,7 @@
   z-index: 1;
   display: flex;
   gap: 4px;
-  translate: 0 -45%;
+  translate: 0 -3px;
 }
 
 :is(.rateCard, .serviceGroup)[data-dragging] { opacity: .14; }
@@ -279,35 +279,22 @@
 
 .groups {
   display: grid;
-  grid-template-columns: repeat(var(--catalog-columns), minmax(0, 1fr));
-  gap: 25px var(--card-gap);
+  gap: clamp(26px, 3vw, 42px);
 }
 
 .serviceGroup {
   position: relative;
   display: grid;
-  grid-template-columns: subgrid;
-  grid-template-rows: subgrid;
-  grid-column: span min(var(--catalog-columns), var(--category-columns));
-  grid-row: span 2;
   row-gap: 12px;
   min-inline-size: 0;
-  padding-block-start: 17px;
-  border-block-start: 1px solid #ffffff25;
   background: var(--background);
 }
 
-.dragGroup {
-  grid-template-columns: repeat(min(var(--catalog-columns), var(--category-columns)), minmax(0, 1fr));
-  grid-template-rows: auto 1fr;
-  column-gap: var(--card-gap);
-  block-size: 100%;
-}
-
-.categoryHeading { position: relative; grid-column: 1 / -1; min-inline-size: 0; }
+.categoryHeading { min-inline-size: 0; }
 
 .categoryTitle {
   margin: 0;
+  padding-inline-end: 106px;
   font-size: clamp(1.12rem, 1.65vw, 1.5rem);
   font-weight: 670;
   line-height: 1.15;
@@ -332,10 +319,8 @@
 
 .rateGrid {
   display: grid;
-  grid-template-columns: subgrid;
-  grid-column: 1 / -1;
-  align-content: start;
-  row-gap: var(--card-gap);
+  grid-template-columns: repeat(var(--catalog-columns), minmax(0, 1fr));
+  gap: var(--card-gap);
   min-inline-size: 0;
 }
 
