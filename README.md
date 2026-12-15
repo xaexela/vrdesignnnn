@@ -29,8 +29,9 @@ bun run start
 
 ## Деплой в Coolify
 
-1. Создайте приложение из нужной ветки Git, выберите **Dockerfile** и укажите порт `3000`. Dockerfile находится в корне проекта. Для проверки готовности используйте `GET /api/health`. [Настройки Dockerfile в Coolify](https://coolify.io/docs/applications/builds/dockerfile)
-2. В **Persistent Storage** добавьте постоянный том или каталог с путём `/data` внутри контейнера. У пользователя `bun` (UID и GID `1000`) должны быть права записи в каталог и файл базы. Контейнер по умолчанию использует `DATABASE_URL=file:/data/portfolio.sqlite`. [Настройка постоянного хранилища](https://coolify.io/docs/applications/configuration/persistent-storage)
-3. Если прайс и галерея уже заполнены, перед первым запуском поместите согласованную резервную копию текущей SQLite-базы в `portfolio.sqlite` на этом томе. Проверьте путь `DATABASE_URL`, если имя файла другое. SQLite и загруженные в неё изображения хранятся на сервере.
-4. Добавьте `ADMIN_URL` с публичным HTTPS-адресом без пути, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` и `DISCORD_ADMIN_IDS` как переменные окружения приложения. Зарегистрируйте в Discord тот же домен с путём `/api/admin-auth/discord/callback`.
-5. После запуска откройте `/api/health` и лендинг. Проверьте, что появились существующие цены и изображения, затем проверьте вход через Discord командой `VRT`.
+1. Создайте приложение из ветки `main`, выберите **Docker Compose** и укажите `/docker-compose.yml`. В **Domains** привяжите домен к сервису `app` на внутреннем порту `3000`. Например, `https://example.com:3000` в Coolify открывается для посетителей по `https://example.com`. [Настройки Docker Compose в Coolify](https://coolify.io/docs/applications/builds/docker-compose)
+2. Compose подключает постоянный том `portfolio-data` к `/data`. Путь к базе внутри контейнера — `/data/portfolio.sqlite`. При переходе с другой конфигурации перенесите согласованную резервную копию текущей SQLite-базы на этот том. У пользователя `bun` (UID и GID `1000`) должны быть права записи в каталог и файл. [Настройка постоянного хранилища](https://coolify.io/docs/applications/configuration/persistent-storage)
+3. Добавьте `ADMIN_URL` с публичным HTTPS-адресом без пути, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` и `DISCORD_ADMIN_IDS` как переменные окружения приложения. Зарегистрируйте в Discord тот же домен с путём `/api/admin-auth/discord/callback`.
+4. После запуска откройте `/api/health` и лендинг. Проверьте, что появились существующие цены и изображения, затем проверьте вход через Discord командой `VRT`.
+
+Если приложение уже настроено с Build Pack **Dockerfile**, можно использовать `/Dockerfile`, внутренний порт `3000` и настроенный в **Persistent Storage** том `/data`. [Настройки Dockerfile в Coolify](https://coolify.io/docs/applications/builds/dockerfile)
