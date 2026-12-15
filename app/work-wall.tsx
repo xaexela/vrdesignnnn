@@ -80,7 +80,7 @@ export function galleryWork(entry: GalleryWorkSource): Work {
   if ("upload" in entry) {
     if (entry.upload.phase === "ready") return uploadedWork(entry.upload.image, entry.original);
     const work = uploadedWork({ id: entry.id, label: entry.label, width: 320, height: 180 }, entry.original);
-    return { ...work, upload: entry.upload };
+    return { ...work, image: work.original, upload: entry.upload };
   }
   return "width" in entry ? uploadedWork(entry) : catalog[entry.id];
 }

@@ -32,7 +32,7 @@
 .close { --edit-icon: url("../legacy/assets/icons/bx-x.svg"); }
 .exit { --edit-icon: url("../legacy/assets/icons/bx-log-out.svg"); }
 .image { --edit-icon: url("../legacy/assets/icons/bx-image.svg"); }
-.categories { --edit-icon: url("../legacy/assets/icons/bx-category.svg"); }
+.next { --edit-icon: url("../legacy/assets/icons/bx-right-arrow-alt.svg"); }
 
 .save {
   --edit-icon: url("../legacy/assets/icons/bx-save.svg");

@@ -3,7 +3,7 @@
 import { AutoScrollActivator, DndContext, DragOverlay, type DragEndEvent, type DragStartEvent, type Modifier } from "@dnd-kit/core";
 import { SortableContext, arrayMove, rectSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { useEditMode } from "./edit-mode";
 import inline from "./inline-edit.module.css";
 import { confineSort, SortDestination, sortCollision, sortInstructions, useSortSensors } from "./inline-sort";
@@ -17,7 +17,12 @@ const pricingAutoScroll = { activator: AutoScrollActivator.DraggableRect, thresh
 const imageTypes = "image/jpeg,image/png,image/webp,image/gif";
 
 type PriceEntry = { card: PricingCard; price: Price; file?: File };
-type PricingDraft = Pick<PricingSheet, "cards" | "rateOrder"> & { files: Map<string, File> };
+type PricingDraft = { cards: PricingCard[]; files: Map<string, File> };
+type PricingDrag = { card: PricingCard; rate?: PriceEntry };
+type CategoryEdit = { change: (fields: Pick<Partial<PricingCard>, "title" | "description">) => void; add: () => void; remove: () => void };
+
+const categoryKey = (id: string) => `category:${id}`;
+const categoryLayout = (card: PricingCard) => ({ "--category-columns": Math.min(4, Math.max(1, card.prices.length)) }) as CSSProperties;
 
 function InlineText({ value, onChange, label, placeholder, limit, required, multiline }: {
   value?: string | null;
@@ -69,11 +74,10 @@ function RateContent({ price, card, file, titleId, change }: PriceEntry & {
       {file || price.imageId ? <RateImage file={file} imageId={price.imageId} /> : <ServiceIllustration kind={card.kind} name={name} />}
     </div>
     <div className={styles.cardCopy}>
-      <h3 className={styles.rateTitle} id={titleId} title={change ? undefined : name} aria-label={change ? label : undefined}>
+      <h4 className={styles.rateTitle} id={titleId} title={change ? undefined : name} aria-label={change ? label : undefined}>
         <InlineText value={name} onChange={edit("name")} label="Название позиции" placeholder="Название позиции"
           limit={maxServiceLength} multiline required />
-      </h3>
-      <p className={styles.categoryName} title={card.description ?? card.title}>{card.title || "Новая категория"}</p>
+      </h4>
       {(detail || change) && <p className={styles.detail} data-empty={!detail || undefined} title={change ? undefined : detail ?? undefined}>
         <InlineText value={detail} onChange={edit("detail")} label={`Уточнение: ${label}`} placeholder="Уточнение"
           limit={maxDescriptionLength} multiline />
@@ -90,6 +94,42 @@ function RateContent({ price, card, file, titleId, change }: PriceEntry & {
       </p>}
     </div>
   </>;
+}
+
+function CategoryHeading({ card, edit, titleId }: { card: PricingCard; edit?: CategoryEdit; titleId?: string }) {
+  return <header className={styles.categoryHeading}>
+    <h3 className={styles.categoryTitle} id={titleId} aria-label={edit ? card.title || "Новая категория" : undefined}>
+      <InlineText value={card.title} label="Название категории" placeholder="Новая категория" limit={maxServiceLength}
+        onChange={edit && ((title) => edit.change({ title }))} multiline required />
+    </h3>
+    <p className={styles.categoryDescription} data-empty={!card.description || undefined}>
+      <InlineText value={card.description} placeholder="Описание" label={`Описание: ${card.title || "Новая категория"}`}
+        limit={maxDescriptionLength} onChange={edit && ((description) => edit.change({ description }))} multiline />
+    </p>
+  </header>;
+}
+
+function Category({ card, rates, edit, children }: { card: PricingCard; rates: string[]; edit?: CategoryEdit; children: ReactNode }) {
+  const label = card.title || "Новая категория";
+  const titleId = `pricing-category-${card.id}`;
+  const { setNodeRef, isDragging, setActivatorNodeRef, attributes, listeners, transform, transition } = useSortable({
+    id: categoryKey(card.id), data: { group: "categories", label }, disabled: !edit,
+  });
+
+  return <section ref={setNodeRef} className={styles.serviceGroup} aria-labelledby={titleId}
+    style={{ ...categoryLayout(card), transform: CSS.Translate.toString(transform), transition }} data-dragging={isDragging || undefined}>
+    <CategoryHeading card={card} edit={edit} titleId={titleId} />
+    {edit && <div className={styles.categoryControls}>
+      <button type="button" className={`${inline.icon} ${inline.grip}`} ref={setActivatorNodeRef}
+        {...attributes} {...listeners} aria-label={`Перетащить категорию: ${label}`} />
+      <button type="button" className={`${inline.icon} ${inline.add}`} aria-label={`Добавить позицию: ${label}`}
+        disabled={card.prices.length >= 100} onClick={edit.add} />
+      <button type="button" className={`${inline.icon} ${inline.remove}`} aria-label={`Удалить категорию: ${label}`} onClick={edit.remove} />
+    </div>}
+    <SortableContext items={rates} strategy={rectSortingStrategy}>
+      <div className={styles.rateGrid}>{children}</div>
+    </SortableContext>
+  </section>;
 }
 
 function RateCard({ entry, edit }: {
@@ -157,20 +197,25 @@ export function Pricing({ initialSheet }: { initialSheet: PricingSheet }) {
   const [pending, setDraft] = useState<PricingDraft>();
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState("");
-  const [dragged, setDragged] = useState<PriceEntry>();
+  const [dragged, setDragged] = useState<PricingDrag>();
   const section = useRef<HTMLElement>(null);
-  const categories = useRef<HTMLDetailsElement>(null);
   const sensors = useSortSensors();
   const keepInPricing = useCallback<Modifier>((motion) => confineSort(motion, section.current), []);
   const draft = editing ? pending : undefined;
-  const { cards, rateOrder } = draft ?? saved;
+  const savedGroups = useMemo(() => {
+    const position = new Map(saved.rateOrder.map((id, index) => [id, index]));
+    const rank = ({ id }: Price) => position.get(id) ?? position.size;
+    return saved.cards.map((card) => ({ ...card, prices: [...card.prices].sort((a, b) => rank(a) - rank(b)) }));
+  }, [saved]);
+  const cards = draft?.cards ?? savedGroups;
+  const rateOrder = cards.flatMap(({ prices }) => prices.map(({ id }) => id));
   const entries = new Map(cards.flatMap((card) => card.prices.map((price) => [
     price.id, { card, price, file: draft?.files.get(price.id) },
   ] as const)));
   const editable = editing && !saving;
 
   function updateDraft(change: (current: PricingDraft) => PricingDraft) {
-    setDraft((current) => change(current ?? { cards: saved.cards, rateOrder: saved.rateOrder, files: new Map() }));
+    setDraft((current) => change(current ?? { cards: savedGroups, files: new Map() }));
   }
 
   function changeCategory(id: string, change: (card: PricingCard) => PricingCard) {
@@ -185,16 +230,12 @@ export function Pricing({ initialSheet }: { initialSheet: PricingSheet }) {
 
   function addCategory() {
     const card: PricingCard = { id: crypto.randomUUID(), kind: "other", title: "", prices: [{ id: crypto.randomUUID(), name: "", amount: "" }] };
-    updateDraft((current) => ({ ...current, cards: [...current.cards, card], rateOrder: [...current.rateOrder, card.prices[0].id] }));
+    updateDraft((current) => ({ ...current, cards: [...current.cards, card] }));
   }
 
   function addRate(card: PricingCard) {
     const price = { id: crypto.randomUUID(), name: "", amount: "" };
-    updateDraft((current) => ({
-      ...current,
-      cards: current.cards.map((item) => item.id === card.id ? { ...item, prices: [...item.prices, price] } : item),
-      rateOrder: [...current.rateOrder, price.id],
-    }));
+    changeCategory(card.id, (current) => ({ ...current, prices: [...current.prices, price] }));
   }
 
   function removeRates(card: PricingCard, rate?: Price) {
@@ -202,7 +243,6 @@ export function Pricing({ initialSheet }: { initialSheet: PricingSheet }) {
     updateDraft((current) => ({
       cards: current.cards.flatMap((item) => item.id !== card.id ? [item] : rate
         ? [{ ...item, prices: item.prices.filter(({ id }) => !removed.has(id)) }] : []),
-      rateOrder: current.rateOrder.filter((id) => !removed.has(id)),
       files: new Map([...current.files].filter(([id]) => !removed.has(id))),
     }));
   }
@@ -230,22 +270,44 @@ export function Pricing({ initialSheet }: { initialSheet: PricingSheet }) {
   }
 
   function beginSort({ active }: DragStartEvent) {
-    setDragged(entries.get(String(active.id)));
+    const rate = entries.get(String(active.id));
+    const card = rate?.card ?? cards.find(({ id }) => categoryKey(id) === active.id);
+    if (card) setDragged({ card, rate });
   }
 
   function reorder({ active, over }: DragEndEvent) {
     setDragged(undefined);
     if (!over || active.id === over.id || !editable) return;
-    const from = rateOrder.indexOf(String(active.id));
-    const to = rateOrder.indexOf(String(over.id));
-    if (from >= 0 && to >= 0) updateDraft((current) => ({ ...current, rateOrder: arrayMove(current.rateOrder, from, to) }));
+    if (active.data.current?.group === "categories") {
+      const from = cards.findIndex(({ id }) => categoryKey(id) === active.id);
+      const to = cards.findIndex(({ id }) => categoryKey(id) === over.id);
+      if (from >= 0 && to >= 0) updateDraft((current) => ({ ...current, cards: arrayMove(current.cards, from, to) }));
+      return;
+    }
+
+    const from = entries.get(String(active.id));
+    const to = entries.get(String(over.id));
+    if (!from || !to) return;
+    const target = to.card.prices.findIndex(({ id }) => id === over.id);
+    if (from.card.id === to.card.id) {
+      const source = from.card.prices.findIndex(({ id }) => id === active.id);
+      changeCategory(from.card.id, (card) => ({ ...card, prices: arrayMove(card.prices, source, target) }));
+      return;
+    }
+    if (to.card.prices.length >= 100) return;
+    const movingForward = rateOrder.indexOf(from.price.id) < rateOrder.indexOf(to.price.id);
+    const insertAt = target + Number(movingForward);
+    updateDraft((current) => ({ ...current, cards: current.cards.map((card) => {
+      if (card.id === from.card.id) return { ...card, prices: card.prices.filter(({ id }) => id !== active.id) };
+      if (card.id !== to.card.id) return card;
+      return { ...card, prices: [...card.prices.slice(0, insertAt), from.price, ...card.prices.slice(insertAt)] };
+    }) }));
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draft || !editing || saving) return;
     if (draft.cards.some(({ title }) => !title.trim())) {
-      if (categories.current) categories.current.open = true;
       setFeedback("Введите название категории.");
       return;
     }
@@ -253,7 +315,7 @@ export function Pricing({ initialSheet }: { initialSheet: PricingSheet }) {
     setFeedback("");
 
     try {
-      const sheet = JSON.stringify({ revision: saved.revision, cards: draft.cards, rateOrder: draft.rateOrder });
+      const sheet = JSON.stringify({ revision: saved.revision, cards: draft.cards, rateOrder });
       const form = new FormData();
       form.set("sheet", sheet);
       for (const [id, file] of draft.files) form.set(id, file);
@@ -292,30 +354,8 @@ export function Pricing({ initialSheet }: { initialSheet: PricingSheet }) {
         <div className={styles.pricingHeader}>
           {editing && <div className={styles.editorToolbar}>
             <p className={styles.editorStatus} role="status">{feedback}</p>
-            <details className={styles.categoryEditor} ref={categories}>
-              <summary className={`${inline.icon} ${inline.categories}`} aria-label="Категории услуг" title="Категории услуг" />
-              <fieldset className={styles.categoryPanel} disabled={saving}>
-                <legend className={styles.srOnly}>Категории услуг</legend>
-                {cards.map((card) => (
-                  <div className={styles.categoryEditorRow} key={card.id}>
-                    <div className={styles.categoryHeader}>
-                      <strong><InlineText value={card.title} placeholder="Новая категория" label="Название категории" limit={maxServiceLength}
-                        onChange={(title) => changeCategory(card.id, (current) => ({ ...current, title }))} multiline /></strong>
-                      <button type="button" className={`${inline.icon} ${inline.add}`} aria-label={`Добавить позицию: ${card.title}`}
-                        disabled={card.prices.length >= 100} onClick={() => addRate(card)} />
-                      <button type="button" className={`${inline.icon} ${inline.remove}`} aria-label={`Удалить категорию: ${card.title}`}
-                        onClick={() => removeRates(card)} />
-                    </div>
-                    <p className={styles.categoryDescription}>
-                      <InlineText value={card.description} placeholder="Описание" label={`Описание: ${card.title || "Новая категория"}`}
-                        limit={maxDescriptionLength} onChange={(description) => changeCategory(card.id, (current) => ({ ...current, description }))} multiline />
-                    </p>
-                  </div>
-                ))}
-                <button type="button" className={`${inline.icon} ${inline.add}`} aria-label="Добавить категорию"
-                  disabled={cards.length >= 100} onClick={addCategory} />
-              </fieldset>
-            </details>
+            <button type="button" className={`${inline.icon} ${inline.add}`} aria-label="Добавить категорию"
+              disabled={saving || cards.length >= 100} onClick={addCategory} />
             {draft && <>
               <button type="button" className={`${inline.icon} ${inline.cancel}`} aria-label="Отменить изменения прайса"
                 disabled={saving} onClick={() => { setDraft(undefined); setFeedback(""); }} />
@@ -326,34 +366,43 @@ export function Pricing({ initialSheet }: { initialSheet: PricingSheet }) {
           </div>}
         </div>
         <form id="pricing-editor" onSubmit={save}>
-          {rateOrder.length > 0 && (
+          {cards.length > 0 && (
             <fieldset className={styles.priceCards} disabled={saving}>
               <DndContext id="pricing-sort" sensors={sensors} collisionDetection={sortCollision} modifiers={[keepInPricing]}
                 autoScroll={pricingAutoScroll}
                 onDragStart={beginSort} onDragCancel={() => setDragged(undefined)} onDragEnd={reorder}
                 accessibility={{ screenReaderInstructions: sortInstructions }}>
-                <SortableContext items={rateOrder} strategy={rectSortingStrategy}>
-                  <div className={styles.rateGrid} data-editing={editing || undefined}>
-                    {rateOrder.map((id) => {
-                      const entry = entries.get(id);
-                      if (!entry) return null;
-                      const { card, price } = entry;
-                      return (
-                        <RateCard key={id} entry={entry} edit={editable ? {
-                          change: (fields) => changeRate(card, id, fields),
-                          remove: () => removeRates(card, price),
-                          selectFile: (file) => selectImage(price, file),
-                          removeImage: () => removeImage(card, price),
-                        } : undefined} />
-                      );
-                    })}
+                <SortableContext items={cards.map(({ id }) => categoryKey(id))} strategy={rectSortingStrategy}>
+                  <div className={styles.groups} data-editing={editing || undefined}>
+                    {cards.map((card) => (
+                      <Category key={card.id} card={card} rates={rateOrder} edit={editable ? {
+                        change: (fields) => changeCategory(card.id, (current) => ({ ...current, ...fields })),
+                        add: () => addRate(card),
+                        remove: () => removeRates(card),
+                      } : undefined}>
+                        {card.prices.map((price) => <RateCard key={price.id} entry={{ card, price, file: draft?.files.get(price.id) }}
+                          edit={editable ? {
+                            change: (fields) => changeRate(card, price.id, fields),
+                            remove: () => removeRates(card, price),
+                            selectFile: (file) => selectImage(price, file),
+                            removeImage: () => removeImage(card, price),
+                          } : undefined} />)}
+                      </Category>
+                    ))}
                   </div>
                 </SortableContext>
                 <SortDestination />
                 <DragOverlay dropAnimation={null} style={{ pointerEvents: "none" }}>
-                  {dragged && <div className={`${styles.rateCard} ${styles.dragPreview}`} data-illustrated="" aria-hidden="true">
-                    <RateContent {...dragged} />
-                  </div>}
+                  {dragged && (dragged.rate
+                    ? <div className={`${styles.rateCard} ${styles.dragPreview}`} aria-hidden="true"><RateContent {...dragged.rate} /></div>
+                    : <div className={`${styles.serviceGroup} ${styles.dragGroup} ${styles.dragPreview}`} style={categoryLayout(dragged.card)} aria-hidden="true">
+                      <CategoryHeading card={dragged.card} />
+                      <div className={styles.rateGrid}>
+                        {dragged.card.prices.map((price) => <div key={price.id} className={styles.rateCard}>
+                          <RateContent card={dragged.card} price={price} file={draft?.files.get(price.id)} />
+                        </div>)}
+                      </div>
+                    </div>)}
                 </DragOverlay>
               </DndContext>
             </fieldset>

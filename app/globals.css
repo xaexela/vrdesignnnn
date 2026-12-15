@@ -165,6 +165,8 @@ main:has(> [data-moonlit]):not([data-scene-colored]) .portfolio .moon {
   padding-block: 44px;
 }
 
+.gallery-lane { position: relative; min-inline-size: 0; }
+
 .gallery-row {
   overflow: auto hidden;
   min-inline-size: 0;
@@ -173,7 +175,19 @@ main:has(> [data-moonlit]):not([data-scene-colored]) .portfolio .moon {
   scrollbar-width: none;
 }
 
-.gallery[data-sorting] .gallery-row { overflow: hidden; }
+.gallery-row-navigation {
+  position: absolute;
+  inset: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.gallery-row-navigation button:not(:disabled) { pointer-events: auto; }
+.gallery-row-navigation button:disabled,
+.gallery[data-sorting] .gallery-row-navigation { visibility: hidden; }
+.gallery-row-navigation button[data-side="left"]::before { rotate: 180deg; }
 
 .gallery-placeholder { block-size: var(--tile-height); }
 

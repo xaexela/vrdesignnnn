@@ -44,8 +44,9 @@ function WorkTile({ work, index, editing, openWork }: {
     transition,
   } as CSSProperties;
   const [preview, setPreview] = useState<{ src: string; status: "loaded" | "error" }>();
-  const previewStatus = preview?.src === work.image.src ? preview.status : "loading";
   const upload = work.upload;
+  const { image } = work;
+  const previewStatus = preview?.src === image.src ? preview.status : "loading";
   const error = upload?.phase === "error" ? upload.message : previewStatus === "error" ? "Превью недоступно" : undefined;
 
   return (
@@ -54,10 +55,11 @@ function WorkTile({ work, index, editing, openWork }: {
       <button type="button" className="tile" data-work={index} aria-label={work.label} aria-haspopup="dialog"
         disabled={!!upload || previewStatus === "loading"} title={error}
         onClick={(event) => openWork(work, event.currentTarget)}>
-        {!upload && <Image src={work.image} alt="" unoptimized draggable={false} style={{ objectPosition: work.crop }}
+        <Image src={image} alt="" unoptimized draggable={false} loading={editing ? "eager" : undefined}
+          style={{ objectPosition: work.crop }}
           data-ready={previewStatus === "loaded" || undefined}
-          onLoad={() => setPreview({ src: work.image.src, status: "loaded" })}
-          onError={() => setPreview({ src: work.image.src, status: "error" })} />}
+          onLoad={() => setPreview({ src: image.src, status: "loaded" })}
+          onError={() => setPreview({ src: image.src, status: "error" })} />
         {error && <svg className="tile-error" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           strokeWidth="1.5" strokeLinecap="round" role="img" aria-label={error}>
           <path d="M12 8v5m0 3h.01M10.3 4.9 3.2 17.2A1.8 1.8 0 0 0 4.8 20h14.4a1.8 1.8 0 0 0 1.6-2.8L13.7 4.9a2 2 0 0 0-3.4 0Z" />
@@ -81,10 +83,41 @@ export function WorkLane({ works, number, speed, viewerOpen, editing, openWork, 
   const railRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [firstWork, setFirstWork] = useState<string>();
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+  const isEditing = !!editing;
   const start = editing ? 0 : Math.max(0, works.findIndex(({ id }) => id === firstWork));
   const orderedWorks = start ? [...works.slice(start), ...works.slice(0, start)] : works;
   const paused = !!editing || viewerOpen;
   const direction = number % 2 === 0 ? -1 : 1;
+
+  useEffect(() => {
+    const rail = railRef.current;
+    const track = trackRef.current;
+    if (!isEditing || !rail || !track) return;
+
+    function updateEdges() {
+      if (!rail) return;
+      setCanScrollLeft(rail.scrollLeft > 1);
+      setCanScrollRight(rail.scrollWidth - rail.clientWidth - rail.scrollLeft > 1);
+    }
+
+    const resize = new ResizeObserver(updateEdges);
+    resize.observe(rail);
+    resize.observe(track);
+    rail.addEventListener("scroll", updateEdges, { passive: true });
+    return () => {
+      resize.disconnect();
+      rail.removeEventListener("scroll", updateEdges);
+    };
+  }, [isEditing]);
+
+  function scrollRow(side: -1 | 1) {
+    const rail = railRef.current;
+    if (!rail) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    rail.scrollBy({ left: side * rail.clientWidth * .8, behavior: reduceMotion ? "instant" : "smooth" });
+  }
 
   useEffect(() => {
     const rail = railRef.current;
@@ -202,21 +235,31 @@ export function WorkLane({ works, number, speed, viewerOpen, editing, openWork, 
   }, [direction, paused, speed, works]);
 
   return (
-    <div className="gallery-row" ref={railRef} role="group" aria-label={`Ряд ${number}`} tabIndex={0}
-      dir={direction === -1 ? "rtl" : "ltr"}
-      onPointerMove={(event) => {
-        if (editing || event.pointerType !== "mouse" || !(event.target instanceof Element) ||
-          event.currentTarget.closest(".gallery[data-reveal-pending], .portfolio[data-lunar-revealing]")) return;
-        const tile = event.target.closest<HTMLElement>(".tile");
-        const work = tile && orderedWorks[Number(tile.dataset.work)];
-        if (tile && work) hoverWork(work, tile);
-      }}
-      onFocusCapture={(event) => {
-        if (event.target.matches(":focus-visible")) dismissHover();
-      }}>
-      <div className="gallery-track" ref={trackRef}>
-        {orderedWorks.map((work, index) => <WorkTile key={work.id} work={work} index={index} editing={editing} openWork={openWork} />)}
+    <div className="gallery-lane">
+      <div className="gallery-row" ref={railRef} role="group" aria-label={`Ряд ${number}`} tabIndex={0}
+        dir={!editing && direction === -1 ? "rtl" : "ltr"}
+        onPointerMove={(event) => {
+          if (editing || event.pointerType !== "mouse" || !(event.target instanceof Element) ||
+            event.currentTarget.closest(".gallery[data-reveal-pending], .portfolio[data-lunar-revealing]")) return;
+          const tile = event.target.closest<HTMLElement>(".tile");
+          const work = tile && orderedWorks[Number(tile.dataset.work)];
+          if (tile && work) hoverWork(work, tile);
+        }}
+        onFocusCapture={(event) => {
+          if (event.target.matches(":focus-visible")) dismissHover();
+        }}>
+        <div className="gallery-track" ref={trackRef}>
+          {orderedWorks.map((work, index) => <WorkTile key={work.id} work={work} index={index} editing={editing} openWork={openWork} />)}
+        </div>
       </div>
+      {editing && (canScrollLeft || canScrollRight) && (
+        <div className="gallery-row-navigation">
+          <button type="button" className={`${inline.icon} ${inline.next}`} data-side="left" disabled={!canScrollLeft}
+            aria-label={`Прокрутить ряд ${number} влево`} onClick={() => scrollRow(-1)} />
+          <button type="button" className={`${inline.icon} ${inline.next}`} data-side="right" disabled={!canScrollRight}
+            aria-label={`Прокрутить ряд ${number} вправо`} onClick={() => scrollRow(1)} />
+        </div>
+      )}
     </div>
   );
 }

@@ -16,6 +16,11 @@ import styles from "./gallery-editor.module.css";
 
 type EditorImage = GalleryImage | GalleryDraftImage;
 const allowedTypes = new Set(acceptedImageTypes.split(","));
+const galleryAutoScroll = {
+  canScroll: (element: Element) => element.classList.contains("gallery-row"),
+  threshold: { x: .07, y: 0 },
+  acceleration: 5,
+};
 
 export function GalleryEditor({ initial }: { initial: GalleryState }) {
   const { editing } = useEditMode();
@@ -234,7 +239,7 @@ export function GalleryEditor({ initial }: { initial: GalleryState }) {
   return (
     <div ref={section} className={styles.wall} data-upload-target={editing && draggingFiles ? "" : undefined}>
       <DndContext id="gallery-sort" sensors={sensors} collisionDetection={sortCollision} modifiers={[keepInScene]}
-        autoScroll={false} onDragEnd={reorder}
+        autoScroll={galleryAutoScroll} onDragEnd={reorder}
         onDragStart={({ active }) => setDragged(draft.find(({ id }) => id === active.id))}
         onDragCancel={() => setDragged(undefined)} accessibility={{ screenReaderInstructions: sortInstructions }}>
         <SortableContext items={images.map(({ id }) => id)} strategy={rectSortingStrategy}>
@@ -242,9 +247,7 @@ export function GalleryEditor({ initial }: { initial: GalleryState }) {
         </SortableContext>
         <SortDestination />
         <DragOverlay dropAnimation={null}>
-          {dragged && ("upload" in dragged && dragged.upload.phase !== "ready"
-            ? <div className={styles.dragged}>{dragged.label}</div>
-            : <Image src={galleryWork(dragged).image} alt="" className={styles.dragged} unoptimized />)}
+          {dragged && <Image src={galleryWork(dragged).image} alt="" className={styles.dragged} unoptimized />}
         </DragOverlay>
       </DndContext>
       {editing && <div className={styles.actions} role="group" aria-label="Галерея">
