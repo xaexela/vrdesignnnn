@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from "react";
 import { createCommandPlayer, type CommandCue } from "./command-sounds";
-import { useEditMode } from "./edit-mode";
+import { getAdminSessionStatus, useEditMode } from "./edit-mode";
 import { scrollToPricing } from "./pricing-button";
 import styles from "./typing-commands.module.css";
 
@@ -108,8 +108,7 @@ export function TypingCommands() {
       if (word.phase === "typing") {
         let accepted = !!action;
         if (action === "edit") {
-          accepted = await fetch("/api/admin-auth/session", { cache: "no-store", signal: controller.signal })
-            .then((response) => response.status === 204, () => false);
+          accepted = await getAdminSessionStatus(controller.signal) === 204;
         }
         if (!controller.signal.aborted) {
           setWord((current) => current === word ? { text: word.text, phase: accepted ? "success" : "error" } : current);
