@@ -28,7 +28,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: calc(var(--status-height) + var(--nav-height) + var(--nav-links-height) + 1rem);
   scrollbar-color: var(--line-strong) var(--bg);
 }
@@ -1469,19 +1468,11 @@ html[data-motion="on"] .work-preview:is(:hover, :focus-visible) .icon {
   }
 }
 
-html[data-motion="off"] {
-  scroll-behavior: auto;
-}
-
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after {
   transition-duration: 0s !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-motion="on"]) {
-    scroll-behavior: auto;
-  }
-
   html:not([data-motion="on"]) *, html:not([data-motion="on"]) *::before, html:not([data-motion="on"]) *::after {
     transition-duration: 0s !important;
   }

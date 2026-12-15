@@ -1,0 +1,56 @@
+.icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  padding: 0;
+  border: 1px solid #6c6c6c;
+  border-radius: 6px;
+  background: #212121;
+  color: #eee;
+  cursor: pointer;
+}
+
+.icon:hover, .icon:focus-visible { background: #414141; }
+.icon:disabled { opacity: .46; cursor: default; }
+
+.grip { touch-action: none; cursor: grab; }
+.grip:active { cursor: grabbing; }
+
+.icon::before {
+  inline-size: 16px;
+  block-size: 16px;
+  background: currentColor;
+  mask: var(--edit-icon) center / contain no-repeat;
+  content: "";
+}
+
+.grip { --edit-icon: url("../legacy/assets/icons/bx-grid-vertical.svg"); }
+.remove { --edit-icon: url("../legacy/assets/icons/bx-trash.svg"); }
+.add { --edit-icon: url("../legacy/assets/icons/bx-plus.svg"); }
+.cancel { --edit-icon: url("../legacy/assets/icons/bx-undo.svg"); }
+.close { --edit-icon: url("../legacy/assets/icons/bx-x.svg"); }
+.exit { --edit-icon: url("../legacy/assets/icons/bx-log-out.svg"); }
+.image { --edit-icon: url("../legacy/assets/icons/bx-image.svg"); }
+.categories { --edit-icon: url("../legacy/assets/icons/bx-category.svg"); }
+
+.save {
+  --edit-icon: url("../legacy/assets/icons/bx-save.svg");
+  background: #c5dafa;
+  color: #111c2a;
+}
+
+.save:hover, .save:focus-visible { background: #deedff; }
+
+.save[data-busy]::before {
+  --edit-icon: url("../legacy/assets/icons/bx-loader-alt.svg");
+  animation: saving 750ms linear infinite;
+}
+
+@keyframes saving {
+  to { rotate: 1turn; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .save[data-busy]::before { animation: none; }
+}

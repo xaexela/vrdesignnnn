@@ -29,8 +29,8 @@
   <script src="assets/i18n.js" defer></script>
   <script src="assets/site.js" defer></script>
 </head>
-<body id="top">
-  <a class="skip-link button" href="#main" data-i18n="skipToContent">К содержанию</a>
+<body id="top" tabindex="-1">
+  <a class="skip-link button" href="#main" data-scroll-section data-i18n="skipToContent">К содержанию</a>
   <header class="site-header">
     <div class="status-bar">
       <div class="container status-inner">
@@ -40,11 +40,11 @@
     </div>
 
     <nav class="container site-nav" aria-label="Основная навигация" data-i18n-label="mainNavigation">
-      <a class="logo" href="#top" aria-label="vrdesign. На главную" data-i18n-label="home">vrdesign<span>.</span></a>
+      <a class="logo" href="#top" data-scroll-section aria-label="vrdesign. На главную" data-i18n-label="home">vrdesign<span>.</span></a>
       <ul class="nav-links" role="list">
-        <li><a href="#work" data-i18n="navWork">Работы</a></li>
-        <li><a href="#services" data-i18n="services">Услуги и цены</a></li>
-        <li><a href="#socials" data-i18n="socials">Соцсети</a></li>
+        <li><a href="#work" data-scroll-section data-i18n="navWork">Работы</a></li>
+        <li><a href="#services" data-scroll-section data-i18n="services">Услуги и цены</a></li>
+        <li><a href="#socials" data-scroll-section data-i18n="socials">Соцсети</a></li>
       </ul>
       <div class="nav-actions">
         <a href="https://t.me/vrdesignnnn" class="button button-small nav-contact" data-i18n="contact">Обсудить проект</a>
@@ -67,7 +67,7 @@
           <h1 id="hero-title" data-i18n="heroTitle">Графический дизайн <em data-i18n="heroAudience">для стримеров</em></h1>
           <p data-i18n="heroDescription">Оформляю каналы и профили для стримеров, блогеров и сообществ. Делаю оверлеи, превью, баннеры, аватарки и обработку фото.</p>
           <div class="hero-actions">
-            <a href="#work" class="button button-accent" data-i18n="viewWork">Посмотреть работы <span class="icon icon-down" aria-hidden="true"></span></a>
+            <a href="#work" class="button button-accent" data-scroll-section data-i18n="viewWork">Посмотреть работы <span class="icon icon-down" aria-hidden="true"></span></a>
             <a href="https://t.me/vrdesignnnn" class="button" data-i18n="contact">Обсудить проект</a>
           </div>
         </div>
@@ -77,7 +77,7 @@
       </div>
     </section>
 
-    <section id="work" class="container page-section" aria-labelledby="work-title">
+    <section id="work" class="container page-section" aria-labelledby="work-title" tabindex="-1">
       <div class="section-head">
         <h2 id="work-title" data-i18n="portfolio">Портфолио</h2>
         <p data-i18n="pickCategory">Выберите направление, чтобы посмотреть работы.</p>
@@ -325,7 +325,7 @@
       </div>
     </section>
 
-    <section id="services" class="container page-section" aria-labelledby="services-title">
+    <section id="services" class="container page-section" aria-labelledby="services-title" tabindex="-1">
       <div class="section-head">
         <h2 id="services-title" data-i18n="services">Услуги и цены</h2>
         <p data-i18n="servicesDescription">Готовый комплект для Twitch или отдельные элементы. Итоговая стоимость зависит от сложности, правок и сроков.</p>
@@ -479,7 +479,7 @@
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        <section id="socials" aria-labelledby="socials-title">
+        <section id="socials" aria-labelledby="socials-title" tabindex="-1">
           <h2 id="socials-title" data-i18n="socials">Соцсети</h2>
           <ul class="social-links" role="list">
             <li><a href="https://t.me/vrdesignnnn" target="_blank" rel="noopener noreferrer">Telegram</a></li>

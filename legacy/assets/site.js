@@ -112,6 +112,29 @@ function setupPreviewImages() {
   document.querySelectorAll('.category > img, .work-preview img').forEach(image => observer.observe(image));
 }
 
+function setupSectionNavigation() {
+  document.querySelectorAll('a[data-scroll-section]').forEach(link => {
+    const target = document.getElementById(link.hash.slice(1));
+
+    link.addEventListener('click', event => {
+      if (!target || event.defaultPrevented || event.button !== 0 ||
+          event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
+        return;
+      }
+
+      event.preventDefault();
+      if (window.location.hash) {
+        const url = new URL(window.location.href);
+        url.hash = '';
+        window.history.replaceState(window.history.state, '', url);
+      }
+
+      target.focus({ preventScroll: true });
+      target.scrollIntoView();
+    });
+  });
+}
+
 function setupPortfolio() {
   const tabList = document.querySelector('#work-categories');
   const tabs = Array.from(tabList.querySelectorAll('a'));
@@ -716,6 +739,7 @@ function setupFloatingContact() {
   compact.addEventListener('change', updateContact);
 }
 
+setupSectionNavigation();
 setupPortfolio();
 setupLightbox();
 setupSupport();

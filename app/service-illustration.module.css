@@ -1,0 +1,134 @@
+.illustration {
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: clip;
+  container-type: size;
+  pointer-events: none;
+}
+
+.scene {
+  position: relative;
+  inline-size: min(94cqw, 200cqh, var(--illustration-size, 11.25rem));
+  aspect-ratio: 2;
+  container-type: inline-size;
+  --ink: #9aa8a6;
+  --accent: #75c4c0;
+  --paper: #1b2020;
+  --accent-paper: #27403f;
+}
+
+.piece {
+  position: absolute;
+  display: block;
+  color: var(--ink);
+  --stroke: clamp(1px, .5cqw, 3px);
+  --radius: 3cqw;
+  --duration: 390ms;
+  transition:
+    translate var(--duration) cubic-bezier(.16, 1, .3, 1),
+    scale var(--duration) cubic-bezier(.16, 1, .3, 1),
+    clip-path var(--duration) cubic-bezier(.16, 1, .3, 1),
+    background-color 240ms ease-out,
+    color 240ms ease-out;
+}
+
+.piece[data-accent] { color: var(--accent); }
+
+.piece:is([data-shape="frame"], [data-shape="panel"], [data-shape="disc"]) {
+  border: var(--stroke) solid currentColor;
+  border-radius: var(--radius);
+}
+
+.piece[data-shape="frame"] { background-color: #111616; }
+.piece[data-shape="panel"] { border-radius: 2cqw; background-color: var(--paper); }
+.piece[data-shape="panel"][data-accent] { background-color: var(--accent-paper); }
+.piece[data-shape="disc"] { border-radius: 50%; }
+
+.piece:is([data-shape="line"], [data-shape="dot"], [data-shape="needle"], [data-shape="guide"]) {
+  min-inline-size: var(--stroke);
+  min-block-size: var(--stroke);
+  border-radius: 999px;
+  background-color: currentColor;
+}
+
+.piece[data-shape="guide"] { opacity: .46; }
+
+.piece[data-shape="needle"]::before {
+  position: absolute;
+  inset: 0 50% auto auto;
+  inline-size: 3cqw;
+  block-size: 2.4cqw;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: translateX(50%);
+  content: "";
+}
+
+.piece[data-shape="play"] {
+  background: currentColor;
+  clip-path: polygon(21% 7%, 88% 50%, 21% 93%);
+}
+
+.piece[data-shape="pause"] {
+  background: linear-gradient(90deg, currentColor 28%, transparent 28% 72%, currentColor 72%);
+}
+
+.piece[data-shape="portrait"]::before, .piece[data-shape="portrait"]::after {
+  position: absolute;
+  border: var(--stroke) solid currentColor;
+  content: "";
+}
+
+.piece[data-shape="portrait"]::before {
+  inset: 0 26% 57%;
+  border-radius: 50%;
+}
+
+.piece[data-shape="portrait"]::after {
+  inset: 56% 0 0;
+  border-radius: 50% 50% 23% 23%;
+  background: var(--paper);
+}
+
+.piece[data-shape="ridge"] {
+  background: currentColor;
+  clip-path: polygon(0 96%, 32% 26%, 51% 66%, 73% 10%, 100% 92%, 73% 17%, 51% 72%, 32% 33%, 2% 100%);
+}
+
+.piece[data-shape="corners"] {
+  --arm: 5cqw;
+  background:
+    linear-gradient(currentColor, currentColor) left top / var(--arm) var(--stroke),
+    linear-gradient(currentColor, currentColor) left top / var(--stroke) var(--arm),
+    linear-gradient(currentColor, currentColor) right top / var(--arm) var(--stroke),
+    linear-gradient(currentColor, currentColor) right top / var(--stroke) var(--arm),
+    linear-gradient(currentColor, currentColor) left bottom / var(--arm) var(--stroke),
+    linear-gradient(currentColor, currentColor) left bottom / var(--stroke) var(--arm),
+    linear-gradient(currentColor, currentColor) right bottom / var(--arm) var(--stroke),
+    linear-gradient(currentColor, currentColor) right bottom / var(--stroke) var(--arm);
+  background-repeat: no-repeat;
+}
+
+.piece[data-motion="draw"] { scale: .68 1; transform-origin: left center; }
+.piece[data-motion="sweep"] { clip-path: inset(0 58% 0 0); }
+.piece[data-motion="lift"] { transition-delay: var(--delay, 0ms); }
+
+:global([data-illustrated]):is(:hover, :focus-within) .piece[data-motion="lift"] { translate: 0 -3.2cqw; }
+:global([data-illustrated]):is(:hover, :focus-within) .piece[data-motion="float"] { translate: 2.6cqw -2.2cqw; }
+:global([data-illustrated]):is(:hover, :focus-within) .piece[data-motion="separate"] { translate: -2.7cqw -1.5cqw; }
+:global([data-illustrated]):is(:hover, :focus-within) .piece[data-motion="draw"] { scale: 1 1; }
+:global([data-illustrated]):is(:hover, :focus-within) .piece[data-motion="focus"] { scale: .86; color: #b6efeb; }
+:global([data-illustrated]):is(:hover, :focus-within) .piece[data-motion="sweep"] { clip-path: inset(0 5% 0 0); }
+:global([data-illustrated]):is(:hover, :focus-within) .piece[data-motion="scan"] { translate: 17cqw 0; }
+:global([data-illustrated]):is(:hover, :focus-within) .piece[data-motion="stage"] { translate: 57.5cqw 0; }
+:global([data-illustrated]):is(:hover, :focus-within) .piece[data-motion="seek"] { translate: 32cqw 0; }
+:global([data-illustrated]):is(:hover, :focus-within) .piece[data-motion="pulse"] { color: #c8f7f2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .piece { transition: none; }
+  :global([data-illustrated]):is(:hover, :focus-within) .piece[data-motion] { translate: none; scale: none; }
+  :global([data-illustrated]):is(:hover, :focus-within) .piece[data-motion="draw"] { scale: .68 1; }
+  :global([data-illustrated]):is(:hover, :focus-within) .piece[data-motion="sweep"] { clip-path: inset(0 58% 0 0); }
+}
